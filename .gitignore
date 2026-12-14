@@ -12,4 +12,6 @@ dist/
 
 target/
 
+models/
+
 CLAUDE.md

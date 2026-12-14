@@ -8,8 +8,8 @@ Order revised 2026-12-11 after checking the real model files (see "Verified fact
 | # | Step | Status | Done when |
 |---|------|--------|-----------|
 | 0 | CMake project builds & runs hello world | ✅ | `./build/inference-from-scratch` prints Hello, World! |
-| 1 | Minimal `Tensor` (shape, dtype, device, data) + `Backend` skeleton (alloc, to_host) | 🚧 | compiles, trivial test |
-| 2 | **Model loader**: local Hugging Face folder: `config.json` + `model.safetensors` via mmap, BF16 | ⬜ | lists all 311 tensors; shapes match config.json |
+| 1 | Minimal `Tensor` (shape, dtype, data) + `numel`, BF16 conversion, unit tests | ✅ | `test_tensor` passes. `device` field and `Backend` deferred until ops need them (step 4) |
+| 2 | **Model loader**: local Hugging Face folder: `config.json` + `model.safetensors` via mmap, BF16 | 🚧 | lists all 311 tensors; shapes match config.json |
 | 3 | **Tokenizer, part 1**: decode, special tokens, ASCII-correct encode | ⬜ | decode gives readable text; encode of test prompts matches known IDs |
 | 4 | Core ops: matmul, rmsnorm, silu, softmax, rope (hand-checked) | ⬜ | `test_ops` passes |
 | 5 | **Attention**: GQA, QK-norm, RoPE, causal mask, KV cache built in from the start | ⬜ | unit tests pass |
