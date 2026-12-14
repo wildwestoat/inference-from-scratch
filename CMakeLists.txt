@@ -3,8 +3,18 @@ project(inference-from-scratch VERSION 0.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 
-file(GLOB_RECURSE SRC_FILES ./src/*.cpp)
+# Write build/compile_commands.json so editors (clangd) know the include paths and flags
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-add_executable(${PROJECT_NAME} ${SRC_FILES})
+add_library(engine src/tensor.cpp)
+target_include_directories(engine PUBLIC src)
+
+add_executable(${PROJECT_NAME} src/main.cpp)
+target_link_libraries(${PROJECT_NAME} PRIVATE engine)
+
+enable_testing()
+add_executable(test_tensor tests/test_tensor.cpp)
+target_link_libraries(test_tensor PRIVATE engine)
+add_test(NAME tensor COMMAND test_tensor)
 
 install(TARGETS ${PROJECT_NAME})

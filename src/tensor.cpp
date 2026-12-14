@@ -31,3 +31,12 @@ bfloat16 f32_to_bf16(float f) {
 
   return bf16;
 }
+
+int64_t numel(const Tensor &t) {
+  int64_t n = 1;
+
+  for (int64_t dim : t.shape) {
+    n *= dim;
+  }
+  return n;
+}
