@@ -12,7 +12,7 @@ FetchContent_Declare(json
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(json)
 
-add_library(engine src/tensor.cpp src/loader.cpp)
+add_library(engine src/tensor.cpp src/loader.cpp src/tokenizer.cpp)
 target_include_directories(engine PUBLIC src)
 target_link_libraries(engine PUBLIC nlohmann_json::nlohmann_json)
 

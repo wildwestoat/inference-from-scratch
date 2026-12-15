@@ -1,5 +1,4 @@
 #include "loader.h"
-#include "nlohmann/json_fwd.hpp"
 #include "tensor.h"
 #include <cstdint>
 #include <stdexcept>

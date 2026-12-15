@@ -1,10 +1,10 @@
 #pragma once
 
+#include "tensor.h"
 #include <cstdint>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <string>
-#include "tensor.h"
 
 struct SafetensorsFile {
   std::ifstream file;

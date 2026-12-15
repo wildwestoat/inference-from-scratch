@@ -8,7 +8,6 @@ struct bfloat16 {
 };
 
 float bf16_to_f32(bfloat16);
-
 bfloat16 f32_to_bf16(float);
 
 enum class DType { F32, BF16 };
