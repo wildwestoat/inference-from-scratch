@@ -1,5 +1,5 @@
-#include "tokenizer.h"
 #include <cstdio>
+#include "ops.h"
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
@@ -7,16 +7,11 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  Tokenizer tokenizer = load_tokenizer(argv[1]);
-  std::printf("tokens: %zu\n", tokenizer.vocab.size());
+  std::vector<float> query = {1, 0};
+  std::vector<std::vector<float>> keys = {{4, 0}, {0, 4}, {0, 0}};
+  std::vector<std::vector<float>> values = {{10, 0}, {0, 10}, {5, 5}};
 
-  std::vector<int> ids = {785, 6722, 315, 9625, 374, 12095};
-  std::string text = decode(tokenizer, ids);
-  std::printf("%s\n", text.c_str());
-
-  std::vector<int> symbol_numbers = build_symbol_numbers();
-  std::printf("H: %d\n", symbol_numbers['H']);
-  std::printf("new line: %d\n", symbol_numbers['\n']);
-  std::printf("space: %d\n", symbol_numbers[' ']);
+  std::vector<float> output = attend(query, keys, values);
+  std::printf("%f %f\n", output[0], output[1]);
   return 0;
 }

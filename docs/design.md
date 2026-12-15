@@ -10,11 +10,11 @@ Order revised 2026-12-11 after checking the real model files (see "Verified fact
 | 0 | CMake project builds & runs hello world | ✅ | `./build/inference-from-scratch` prints Hello, World! |
 | 1 | Minimal `Tensor` (shape, dtype, data) + `numel`, BF16 conversion, unit tests | ✅ | `test_tensor` passes. `device` field and `Backend` deferred until ops need them (step 4) |
 | 2 | **Model loader**: read `model.safetensors` by tensor name (simple copy with `ifstream`) | ✅ | loads all 311 tensors with correct values |
-| 3 | **Tokenizer, part 1**: decode, special tokens, ASCII-correct encode | 🚧 | decode gives readable text; encode of test prompts matches known IDs |
-| 4 | Core ops: matmul, rmsnorm, silu, softmax, rope (hand-checked) | ⬜ | `test_ops` passes |
-| 5 | **Attention**: GQA, QK-norm, RoPE, causal mask, KV cache built in from the start | ⬜ | unit tests pass |
+| 3 | **Tokenizer, part 1**: decode, special tokens, ASCII-correct encode | ⏸️ | simple decode (plain English) works. Paused 2026-12-16: the rest waits until after the first prompt runs |
+| 4 | Core ops: matmul, rmsnorm, silu, softmax, rope (hand-checked). `dot` and `softmax` work | 🚧 | `test_ops` passes |
+| 5 | **Attention**: GQA, QK-norm, RoPE, causal mask. Single-head `attend` on small numbers works | 🚧 | unit tests pass |
 | 6 | **Decoder**: layer stack + final norm + lm_head | ⬜ | greedy next token after "The capital of France is" is " Paris"; all values finite |
-| 7 | Generation: sampling, chat template, streaming | ⬜ | interactive chat |
+| 7 | Generation: greedy loop without a KV cache first, then add the KV cache; then encode, sampling, chat template, streaming | ⬜ | first prompt (known token IDs) gives readable text; KV cache gives the same text, faster; then interactive chat |
 | 8 | **Serving 1: batching**: `Request`, a `Scheduler` and an engine `step()` loop; continuous batching | ⬜ | requests that start and finish at different times give the same text as running alone |
 | 9 | **Serving 2: paged KV cache**: fixed-size blocks, a free list, a block table per request (PagedAttention) | ⬜ | same output as step 8, with less memory reserved |
 | 10 | **Serving 3: prefix caching**: requests that start with the same text share blocks | ⬜ | second request skips the shared part |
@@ -28,13 +28,16 @@ Goal (2026-12-15): understand how a serving engine like vLLM works inside. Steps
 steps 8-10 are what makes vLLM vLLM. See [notes/how-vllm-works.md](notes/how-vllm-works.md).
 
 Simple first, improve later (user decision). Postponed: `tests/test_loader.cpp`; `mmap` in the loader (step 11);
-reading `config.json` (when step 5 needs it).
+reading `config.json` (when step 5 needs it); downloading a model by its Hugging Face name (after step 7, starting with a small `curl` script).
+
+**First milestone: one prompt works.** Use known token IDs, one request, and always pick the most likely next token.
 
 Why this order:
 - Loader first means every later step works with real weights and real shapes.
 - The tokenizer is split in two because full encode needs Unicode normalization and Unicode category tables (see below).
   ASCII prompts are enough to bring up the model. Note that `decode(encode(s)) == s` is a weak test: it passes even when merges are wrong.
-- The KV cache is part of attention so attention isn't written twice.
+- The KV cache comes after the first working prompt (changed 2026-12-16): simpler first version, and its output is the reference
+  for checking the cache. It also shows why the cache is needed.
 - Model weights are downloaded outside the engine (curl / git-lfs); the engine only reads a local folder.
 
 ## Verified facts: Qwen3-0.6B
