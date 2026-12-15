@@ -39,3 +39,10 @@ All links checked as reachable on 2026-12-12. Ordered roughly easiest → deepes
   https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/11_qwen3
 - **safetensors docs** (Hugging Face): the weight file format for the loader step.
   https://huggingface.co/docs/safetensors/index
+
+## safetensors (checked 2026-12-15)
+- **Format spec** (README, "Format" section): https://github.com/huggingface/safetensors
+- **Metadata Parsing**: reading only the header: https://huggingface.co/docs/safetensors/metadata_parsing
+- **Pickle Scanning**: why the older pickle format is dangerous: https://huggingface.co/docs/hub/security-pickle
+- **Safetensors audited as really safe**: https://huggingface.co/blog/safetensors-security-audit
+- **Endianness** (Wikipedia): https://en.wikipedia.org/wiki/Endianness
