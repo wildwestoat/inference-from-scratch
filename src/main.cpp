@@ -1,9 +1,5 @@
-#include <cstdint>
 #include <cstdio>
-#include <fstream>
-#include <iostream>
-#include <string>
-#include <nlohmann/json.hpp>
+#include "loader.h"
 
 int main(int argc, char *argv[]) {
   if (argc < 2) {
@@ -11,39 +7,12 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  std::ifstream file(argv[1], std::ios::binary);
-  if (!file) {
-    std::printf("cannot open %s\n", argv[1]);
-    return 1;
-  }
+  SafetensorsFile sf = open_safetensors(argv[1]);
+  Tensor t = load_tensor(sf, "model.layers.0.mlp.down_proj.weight");
 
-  uint64_t header_size = 0;
-  file.read(reinterpret_cast<char *>(&header_size), 8);
-
-  std::printf("header size: %llu bytes\n", (unsigned long long)header_size);
-
-  std::string header(header_size, '\0');
-  file.read(&header[0], header_size);
-
-  nlohmann::json doc = nlohmann::json::parse(header);
-
-  int count = 0;
-  for (auto &[name, info] : doc.items()) {
-    if (name == "__metadata__")
-      continue;
-
-    std::string dtype = info["dtype"];
-    std::printf("%s %s [ ", name.c_str(), dtype.c_str());
-
-    for (int64_t dim : info["shape"]) {
-      std::printf("%lld ", (long long)dim);
-    }
-    std::cout << "]\n";
-
-    count++;
-  }
-
-  std::printf("tensor: %d\n", count);
+  std::printf("dims: %zu\n", t.shape.size());
+  std::printf("numel: %lld\n", (long long)numel(t));
+  std::printf("bytes: %zu\n", t.data.size());
 
   return 0;
 }
