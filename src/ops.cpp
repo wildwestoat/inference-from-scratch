@@ -1,6 +1,6 @@
 #include "ops.h"
-#include <stdexcept>
 #include <cmath>
+#include <stdexcept>
 
 float dot(const std::vector<float> &a, const std::vector<float> &b) {
   if (a.size() != b.size()) {
@@ -52,4 +52,55 @@ std::vector<float> attend(const std::vector<float> &query,
     }
   }
   return output;
+}
+
+std::vector<std::vector<float>>
+self_attention(const std::vector<std::vector<float>> &queries,
+               const std::vector<std::vector<float>> &keys,
+               const std::vector<std::vector<float>> &values) {
+  if (queries.size() != keys.size() || keys.size() != values.size()) {
+    throw std::runtime_error(
+        "self_attention: need one query, key and value for each word");
+  }
+
+  std::vector<std::vector<float>> seen_keys;
+  std::vector<std::vector<float>> seen_values;
+  std::vector<std::vector<float>> outputs;
+
+  for (size_t i = 0; i < queries.size(); i++) {
+    seen_keys.push_back(keys[i]);
+    seen_values.push_back(values[i]);
+
+    outputs.push_back(attend(queries[i], seen_keys, seen_values));
+  }
+  return outputs;
+}
+
+std::vector<float> matvec(const std::vector<std::vector<float>> &matrix,
+                          const std::vector<float> &input) {
+  std::vector<float> output(matrix.size());
+  for (size_t row = 0; row < matrix.size(); row++) {
+    output[row] = dot(matrix[row], input);
+  }
+  return output;
+}
+
+std::vector<std::vector<float>>
+linear(const std::vector<std::vector<float>> &weights,
+       const std::vector<std::vector<float>> &words) {
+  std::vector<std::vector<float>> outputs;
+  for (const std::vector<float> &word : words) {
+    outputs.push_back(matvec(weights, word));
+  }
+  return outputs;
+}
+
+std::vector<std::vector<float>>
+attention_layer(const AttentionWeights &weights,
+                const std::vector<std::vector<float>> &words) {
+  std::vector<std::vector<float>> queries = linear(weights.query, words);
+  std::vector<std::vector<float>> keys = linear(weights.key, words);
+  std::vector<std::vector<float>> values = linear(weights.value, words);
+
+  return self_attention(queries, keys, values);
 }
