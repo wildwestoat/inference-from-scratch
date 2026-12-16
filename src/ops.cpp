@@ -104,3 +104,49 @@ attention_layer(const AttentionWeights &weights,
 
   return self_attention(queries, keys, values);
 }
+
+std::vector<std::vector<float>>
+take_head(const std::vector<std::vector<float>> &rows, size_t head,
+          size_t head_dim) {
+  size_t start = head * head_dim;
+  size_t end = start + head_dim;
+
+  std::vector<std::vector<float>> head_rows;
+  for (const std::vector<float> &row : rows) {
+    std::vector<float> part;
+
+    for (size_t i = start; i < end; i++) {
+      part.push_back(row.at(i));
+    }
+
+    head_rows.push_back(part);
+  }
+  return head_rows;
+}
+
+std::vector<std::vector<float>>
+multi_head_attention(const std::vector<std::vector<float>> &queries,
+                     const std::vector<std::vector<float>> &keys,
+                     const std::vector<std::vector<float>> &values,
+                     size_t head_count) {
+  size_t head_dim = queries.at(0).size() / head_count;
+
+  std::vector<std::vector<float>> outputs(queries.size());
+  for (size_t head = 0; head < head_count; head++) {
+    std::vector<std::vector<float>> head_queries =
+        take_head(queries, head, head_dim);
+    std::vector<std::vector<float>> head_keys = take_head(keys, head, head_dim);
+    std::vector<std::vector<float>> head_values =
+        take_head(values, head, head_dim);
+
+    std::vector<std::vector<float>> head_outputs =
+        self_attention(head_queries, head_keys, head_values);
+
+    for (size_t word = 0; word < outputs.size(); word++) {
+      for (float number : head_outputs[word]) {
+        outputs[word].push_back(number);
+      }
+    }
+  }
+  return outputs;
+}

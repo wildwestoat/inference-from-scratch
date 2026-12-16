@@ -31,3 +31,13 @@ struct AttentionWeights {
 std::vector<std::vector<float>>
 attention_layer(const AttentionWeights &weights,
                 const std::vector<std::vector<float>> &words);
+
+std::vector<std::vector<float>>
+take_head(const std::vector<std::vector<float>> &rows, size_t head,
+          size_t head_dim);
+
+std::vector<std::vector<float>>
+multi_head_attention(const std::vector<std::vector<float>> &queries,
+                     const std::vector<std::vector<float>> &keys,
+                     const std::vector<std::vector<float>> &values,
+                     size_t head_count);
